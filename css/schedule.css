@@ -1,0 +1,233 @@
+/* ── 일정 관리 화면 ────────────────────────────────────────────────────────── */
+#screen-schedule {
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at center, #050510 0%, #000 70%) !important;
+  overflow: hidden;
+}
+
+/* 헤더 */
+.sch-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 54px 16px 14px;
+  flex-shrink: 0;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.2);
+  background: transparent !important;
+}
+.sch-back {
+  font-size: 14px;
+  color: #00FFFF !important;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #00FFFF !important;
+  background: transparent !important;
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+}
+.sch-back:active { opacity: .7; }
+.sch-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #00FFFF !important;
+  text-shadow: 0 0 8px rgba(0, 255, 255, 0.6);
+}
+
+/* 미니 달력 */
+.sch-cal-wrap {
+  flex-shrink: 0;
+  padding: 12px 14px 4px;
+  background: transparent !important;
+}
+.sch-calendar { font-size: 12px; }
+.sch-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.sch-cal-title { font-size: 14px; font-weight: 700; color: #00FFFF !important; text-shadow: 0 0 6px rgba(0, 255, 255, 0.5); }
+.sch-cal-nav {
+  background: transparent !important;
+  border: 1px solid #00FFFF !important;
+  border-radius: 8px;
+  width: 28px; height: 28px;
+  font-size: 14px;
+  color: #00FFFF !important;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 8px rgba(0, 255, 255, 0.3);
+}
+.sch-cal-nav:active { background: rgba(0, 255, 255, 0.1) !important; }
+.sch-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+.sch-day-name {
+  font-size: 10px;
+  color: rgba(66, 165, 245, 0.45) !important;
+  text-align: center;
+  padding: 2px 0 6px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.sch-day-name.sun { color: rgba(239, 83, 80, 0.7) !important; }
+.sch-day-name.sat { color: rgba(21, 101, 192, 0.7) !important; }
+.sch-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 5px;
+  font-size: 12px;
+  min-height: 52px;
+  border-radius: 8px;
+  color: #42a5f5 !important;
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+}
+.sch-cell:active { background: rgba(66, 165, 245, 0.08) !important; }
+.sch-cell.sun  { color: #ef5350 !important; }
+.sch-cell.sat  { color: #1565c0 !important; }
+.sch-cell.today {
+  border: 1px solid #00e5ff66 !important;
+  color: #00e5ff !important;
+  font-weight: 700;
+  background: #00e5ff18 !important;
+  box-shadow: 0 0 8px #00e5ff, inset 0 0 6px rgba(0,229,255,0.05);
+  text-shadow: 0 0 6px #00e5ff;
+}
+.sch-cell.selected {
+  background: rgba(0, 255, 255, 0.12) !important;
+  color: #00FFFF !important;
+  font-weight: 700;
+  border: 1px solid #00FFFF !important;
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+}
+.sch-cell.empty { pointer-events: none; }
+/* 일정 목록 (달력 셀 내부) */
+.sch-events {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 2px;
+  padding: 0 2px;
+}
+.sch-event {
+  font-size: 7px;
+  color: rgba(66, 165, 245, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: rgba(66, 165, 245, 0.12);
+  border-radius: 2px;
+  padding: 1px 3px;
+  line-height: 1.3;
+  text-align: left;
+}
+
+/* 선택된 날짜 표시 */
+.sch-selected-date {
+  padding: 10px 16px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #00FFFF !important;
+  flex-shrink: 0;
+  background: transparent !important;
+  text-shadow: 0 0 6px rgba(0, 255, 255, 0.4);
+}
+
+/* 일정 목록 */
+.sch-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  background: transparent !important;
+}
+.sch-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent !important;
+  border: 1px solid #00FFFF !important;
+  border-radius: 8px;
+  padding: 10px 12px;
+  gap: 10px;
+  box-shadow: 0 0 8px rgba(0, 255, 255, 0.15);
+}
+.sch-item-text {
+  font-size: 13px;
+  color: #00FFFF !important;
+  flex: 1;
+  line-height: 1.4;
+}
+.sch-item-del {
+  font-size: 18px;
+  color: rgba(0, 255, 255, 0.4) !important;
+  line-height: 1;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+.sch-item-del:active { color: #ff4d4d !important; }
+.sch-empty {
+  text-align: center;
+  font-size: 12px;
+  color: rgba(0, 255, 255, 0.4) !important;
+  padding: 24px 0;
+}
+
+/* 입력 폼 */
+.sch-input-row {
+  display: flex;
+  gap: 8px;
+  padding: 8px 14px 16px;
+  flex-shrink: 0;
+  border-top: 1px solid rgba(0, 255, 255, 0.2);
+  background: transparent !important;
+}
+.sch-input-row input {
+  flex: 1;
+  font-size: 14px;
+  background: transparent !important;
+  border: 1px solid #00FFFF !important;
+  border-radius: 8px;
+  color: #00FFFF !important;
+  padding: 8px 12px;
+  outline: none;
+  box-shadow: 0 0 10px #00FFFF;
+}
+.sch-input-row input::placeholder {
+  color: rgba(0, 255, 255, 0.35) !important;
+}
+.sch-input-row input:focus {
+  box-shadow: 0 0 10px #00FFFF !important;
+}
+#sch-add {
+  background: transparent !important;
+  color: #00FFFF !important;
+  border: 1px solid #00FFFF !important;
+  border-radius: 8px;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 0 10px #00FFFF;
+}
+#sch-add:active {
+  background: rgba(0, 255, 255, 0.1) !important;
+  opacity: 1;
+}
+
+/* 아이패드 */
+@media (min-width: 768px) and (orientation: landscape) {
+  .sch-header { padding-top: 20px; }
+  .sch-cal-wrap { padding: 12px 20px 4px; }
+  .sch-list { padding: 4px 20px 8px; }
+  .sch-input-row { padding: 8px 20px 16px; }
+}

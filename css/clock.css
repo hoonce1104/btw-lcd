@@ -1,0 +1,333 @@
+/* ── 시계 화면 ──────────────────────────────────────────────────────────── */
+#screen-clock {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px 14px;
+  gap: 12px;
+  background: transparent;
+}
+
+/* ── 상단 시세 바 (탭 → 상세 차트) ──────────────────────────────────────── */
+#price-bar { display: flex; gap: 10px; flex-shrink: 0; }
+
+.price-card {
+  flex: 1;
+  background: rgba(8, 8, 18, 0.72);
+  border: 1px solid rgba(0, 229, 255, 0.08);
+  border-radius: var(--radius);
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+  min-width: 0;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.price-card:active {
+  background: var(--bg-card2);
+  border-color: #00FFFF;
+  transform: scale(0.97);
+}
+.price-card-header { display: flex; align-items: center; justify-content: space-between; }
+.coin-name   { font-size: 12px; font-weight: 700; letter-spacing: .05em; color: var(--text-2); }
+.coin-change { font-size: 10px; font-weight: 600; padding: 2px 5px; border-radius: 4px; background: rgba(255,51,51,.1); color: var(--kr-up); }
+.coin-change.down { background: rgba(51,153,255,.1); color: var(--kr-down); }
+.coin-usd  { font-size: 14px; font-weight: 700; font-family: var(--font-mono); color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coin-krw  { font-size: 11px; color: var(--text-2); font-family: var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coin-sparkline { height: 28px; margin-top: 5px; pointer-events: none; }
+
+/* ── 시계 영역 클릭 가능 ─────────────────────────────────────────────────── */
+#clock-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: var(--radius);
+  min-height: 0;
+}
+#clock-container:active { background: rgba(0, 255, 255, 0.03); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   mew-clock 스타일 시계
+════════════════════════════════════════════════════════════════════════ */
+.clock-display { text-align: center; position: relative; }
+
+/* 오전/오후 — 좌상단 절대 배치 */
+.clock-ampm {
+  position: absolute;
+  top: 0;
+  left: clamp(4px, 3vw, 20px);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: clamp(13px, min(3.2vh, 2.8vw), 28px);
+  color: rgba(77, 168, 248, 0.65);
+  letter-spacing: 3px;
+  z-index: 2;
+}
+
+/* 시:분 래퍼 */
+.clock-time-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.time-row {
+  display: flex;
+  align-items: center;
+  line-height: 1;
+}
+
+/* 개별 숫자 */
+.tnum {
+  font-family: ui-rounded, 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: min(38vh, 42vw);
+  letter-spacing: 0;
+  color: #4da8f8;
+  line-height: 1;
+  mix-blend-mode: screen;
+  margin-right: -0.13em;
+}
+
+/* 마지막 숫자 오른쪽 여백 제거 */
+#cd3 { margin-right: 0; }
+
+/* 앞자리(cd0, cd2)는 딥블루 */
+#cd0, #cd2 { color: #1852cc; }
+
+/* 콜론 깜빡임 */
+#cd-colon {
+  color: rgba(160, 190, 230, 0.80);
+  transition: opacity 0.12s;
+  transform: translateY(-8%);
+}
+
+/* 비-Apple 폴백 (Fredoka) */
+.non-apple .tnum {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: min(45vh, 53vw);
+  letter-spacing: 0.07em;
+}
+
+/* 초 — 우하단 절대 배치 */
+.clock-sec-wrap {
+  position: absolute;
+  bottom: 0;
+  right: clamp(4px, 3vw, 20px);
+}
+
+.clock-sec {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: clamp(13px, min(3vh, 2.5vw), 26px);
+  color: rgba(77, 168, 248, 0.60);
+  letter-spacing: 1px;
+}
+
+/* 날짜 */
+.clock-date {
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(13px, 3vw, 20px);
+  font-weight: 700;
+  color: rgba(180, 176, 168, 0.85);
+  margin-top: 10px;
+  letter-spacing: .04em;
+}
+
+/* 요일: 기본색 상속, 빨간색은 JS에서 인라인 style로만 적용 */
+.clock-dayname { }
+
+/* 디바이더 라인 */
+.clock-divider {
+  width: 82%;
+  max-width: 360px;
+  height: 1px;
+  margin: 14px auto 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(91,143,208,0.3) 40%, rgba(91,143,208,0.3) 60%, transparent 100%);
+}
+
+/* 터치 힌트 */
+#tap-hint { text-align: center; font-size: 10px; color: var(--text-3); animation: pulse 3s infinite; }
+@keyframes pulse { 0%,100%{opacity:.3;} 50%{opacity:.7;} }
+
+/* ════════════════════════════════════════════════════════════════════════
+   달력 (탭 → 일정 화면) — 카드 없음, 직접 배치
+════════════════════════════════════════════════════════════════════════ */
+#calendar-container {
+  background: transparent;
+  border: none;
+  border-top: 1px solid rgba(0, 255, 255, 0.15);
+  border-radius: 0;
+  padding: 16px 8px 12px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+#calendar-container:active { opacity: .85; }
+
+.calendar-header {
+  font-family: 'Share Tech Mono', var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: #00FFFF;
+  text-align: center;
+  margin-bottom: 14px;
+  letter-spacing: .18em;
+  text-shadow: 0 0 8px rgba(0, 255, 255, 0.6);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0;
+  row-gap: 6px;
+}
+
+.cal-day-name {
+  font-size: 10px;
+  color: rgba(66, 165, 245, 0.45);
+  text-align: center;
+  padding: 0 0 8px;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+.cal-day-name.sun { color: rgba(239, 83, 80, 0.7); }
+.cal-day-name.sat { color: rgba(21, 101, 192, 0.7); }
+
+.cal-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 5px;
+  font-size: clamp(12px, 1.9vw, 15px);
+  min-height: 44px;
+  border-radius: 8px;
+  color: #42a5f5;
+  position: relative;
+  letter-spacing: .04em;
+  font-family: 'Share Tech Mono', var(--font-mono);
+}
+.cal-cell.sun { color: #ef5350; text-shadow: 0 0 6px rgba(239,83,80,0.4); }
+.cal-cell.sat { color: #1565c0; }
+
+/* 오늘: 딥시안 배경 + 네온 테두리 */
+.cal-cell.today {
+  background: #00e5ff18 !important;
+  border: 1px solid #00e5ff66;
+  border-radius: 8px;
+  box-shadow: 0 0 10px #00e5ff, inset 0 0 8px rgba(0,229,255,0.08);
+  color: #00e5ff !important;
+  text-shadow: 0 0 8px #00e5ff;
+  font-weight: 700;
+}
+
+/* 일정 목록 (달력 셀 내부) */
+.cal-events {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 2px;
+  padding: 0 2px;
+}
+.cal-event {
+  font-size: 7px;
+  color: rgba(66, 165, 245, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: rgba(66, 165, 245, 0.1);
+  border-radius: 2px;
+  padding: 1px 3px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* ── 오늘의 일정 ─────────────────────────────────────────────────────────── */
+.today-schedule {
+  text-align: center;
+  margin-top: 10px;
+  min-height: 0;
+}
+.ts-label {
+  font-family: 'Share Tech Mono', var(--font-mono);
+  font-size: clamp(10px, 1.6vw, 14px);
+  color: rgba(0, 210, 210, 0.65);
+  letter-spacing: .14em;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+.ts-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+.ts-item {
+  font-family: 'Share Tech Mono', var(--font-mono);
+  font-size: clamp(11px, 1.8vw, 15px);
+  color: #00E5E5;
+  letter-spacing: .06em;
+  text-shadow: 0 0 6px rgba(0, 255, 255, 0.38);
+  background: rgba(0, 255, 255, 0.05);
+  border: 1px solid rgba(0, 255, 255, 0.18);
+  border-radius: 6px;
+  padding: 3px 14px;
+  max-width: 92%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ts-more {
+  color: rgba(0, 220, 220, 0.5);
+  font-size: clamp(10px, 1.4vw, 12px);
+  background: transparent;
+  border-color: transparent;
+  text-shadow: none;
+}
+
+/* ── 아이폰 소형 landscape (SE 등, 480~767px) ───────────────────────────── */
+@media (min-width: 480px) and (max-width: 767px) and (orientation: landscape) {
+  #screen-clock       { flex-direction: row; padding: 10px; gap: 10px; }
+  #price-bar          { flex-direction: column; width: 140px; flex-shrink: 0; }
+  #clock-container    { flex: 1; min-width: 0; }
+  .tnum               { font-size: min(55vh, 20vw); }
+  #calendar-container { width: 175px; flex-shrink: 0; border-top: none; border-left: 1px solid rgba(0,255,255,0.15); padding-left: 10px; }
+  #tap-hint           { display: none; }
+  .cal-cell           { min-height: 26px; font-size: 10px; }
+  .calendar-header    { font-size: 11px; margin-bottom: 6px; }
+  .clock-sec          { font-size: clamp(11px, 2.5vh, 18px); }
+  .clock-ampm         { font-size: clamp(11px, 2.5vh, 16px); }
+  .clock-date         { font-size: clamp(11px, 2vh, 14px); margin-top: 4px; }
+}
+
+/* ── 아이패드 landscape ─────────────────────────────────────────────────── */
+@media (min-width: 768px) and (orientation: landscape) {
+  #screen-clock    { flex-direction: row; padding: 20px; gap: 20px; }
+  #price-bar       { flex-direction: column; width: 200px; flex-shrink: 0; }
+  #clock-container { flex: 1; }
+  .tnum            { font-size: min(65vh, 22vw); }
+  #calendar-container { width: 290px; flex-shrink: 0; border-top: none; border-left: 1px solid rgba(0,255,255,0.15); padding-left: 20px; }
+  #tap-hint        { display: none; }
+  .cal-cell        { min-height: 36px; }
+}
+
+/* ── 아이폰 ───────────────────────────────────────────────────────────── */
+@media (max-width: 430px) {
+  #screen-clock      { padding: 12px 10px 8px; gap: 8px; }
+  .price-card        { padding: 9px 10px; }
+  .tnum              { font-size: min(78vh, 42vw); }
+  .clock-sec         { font-size: clamp(20px, 5vw, 32px); }
+  .cal-cell          { min-height: 40px; font-size: 12px; }
+  .cal-event         { font-size: 6px; }
+  .calendar-grid     { row-gap: 4px; }
+  .calendar-header   { margin-bottom: 10px; font-size: 13px; }
+}

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="theme-color" content="#000000"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>BTC Dashboard</title>
+
+  <!-- 사이버펑크 디지털 폰트 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&family=Orbitron:wght@700;900&family=Share+Tech+Mono&family=Teko:wght@300;400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/main.css?v=12.3"/>
+  <link rel="stylesheet" href="css/clock.css?v=12.3"/>
+  <link rel="stylesheet" href="css/login.css?v=12.3"/>
+  <link rel="stylesheet" href="css/dashboard.css?v=12.3"/>
+  <link rel="stylesheet" href="css/chart-detail.css?v=12.3"/>
+  <link rel="stylesheet" href="css/schedule.css?v=12.3"/>
+
+</head>
+<body>
+
+<div id="app">
+
+  <!-- 뒤로가기 버튼 (비-시계 화면 전용) -->
+  <button id="btn-back" class="hidden">← 시계</button>
+
+  <!-- ─────────────────────────────────────────────
+       화면 1: 시계/대기 모드
+  ───────────────────────────────────────────── -->
+  <section class="screen" id="screen-clock">
+
+    <!-- 상단: 시세 바 (탭 → 상세 차트) -->
+    <div id="price-bar">
+      <div class="price-card" data-price-card="BTC">
+        <div class="price-card-header">
+          <span class="coin-name">BTC</span>
+          <span class="coin-change">+0.00%</span>
+        </div>
+        <div class="coin-usd">$--,---</div>
+        <div class="coin-krw">₩--,---,---</div>
+        <div class="coin-sparkline"></div>
+      </div>
+
+      <div class="price-card" data-price-card="ETH">
+        <div class="price-card-header">
+          <span class="coin-name">ETH</span>
+          <span class="coin-change">+0.00%</span>
+        </div>
+        <div class="coin-usd">$-,---</div>
+        <div class="coin-krw">₩-,---,---</div>
+        <div class="coin-sparkline"></div>
+      </div>
+
+      <div class="price-card" data-price-card="USDT">
+        <div class="price-card-header">
+          <span class="coin-name">USDT</span>
+          <span class="coin-change">+0.00%</span>
+        </div>
+        <div class="coin-usd">$1.0000</div>
+        <div class="coin-krw">₩-,---</div>
+        <div class="coin-sparkline"></div>
+      </div>
+    </div>
+
+    <!-- 중앙: 네온 디지털 시계 (탭 → 로그인/대시보드) -->
+    <div id="clock-container"></div>
+
+    <!-- 힌트 -->
+    <div id="tap-hint">시계 또는 달력을 터치하세요</div>
+
+    <!-- 하단: 달력 (탭 → 일정 화면) -->
+    <div id="calendar-container"></div>
+
+  </section>
+
+  <!-- ─────────────────────────────────────────────
+       화면 2: 서버 로그인 / 회원가입
+       (PIN 방식 → username / password / 초대코드 방식으로 교체)
+  ───────────────────────────────────────────── -->
+  <section class="screen" id="screen-login">
+    <div class="login-card">
+      <button class="login-close" id="login-close" title="취소">✕</button>
+      <div class="login-icon">🔐</div>
+      <div id="login-title">BTC Dashboard</div>
+
+      <!-- 로그인 / 회원가입 탭 전환 -->
+      <div class="auth-tab-bar">
+        <button class="auth-tab active" id="tab-login">로그인</button>
+        <button class="auth-tab" id="tab-register">회원가입</button>
+      </div>
+
+      <!-- 공통 에러 메시지 영역 -->
+      <div class="auth-error" id="auth-error"></div>
+
+      <!-- 로그인 폼 -->
+      <div id="login-form">
+        <div class="auth-field">
+          <input type="text" id="auth-username" class="auth-input"
+            placeholder="아이디" autocomplete="off" inputmode="text" readonly/>
+        </div>
+        <div class="auth-field">
+          <input type="password" id="auth-password" class="auth-input"
+            placeholder="비밀번호" autocomplete="off" readonly/>
+        </div>
+        <button id="btn-login-submit" class="auth-submit-btn">로그인</button>
+      </div>
+
+      <!-- 회원가입 폼 (기본 숨김) -->
+      <div id="register-form" class="hidden">
+        <div class="auth-field">
+          <input type="text" id="reg-username" class="auth-input"
+            placeholder="아이디" autocomplete="username" inputmode="text"/>
+        </div>
+        <div class="auth-field">
+          <input type="password" id="reg-password" class="auth-input"
+            placeholder="비밀번호" autocomplete="new-password"/>
+        </div>
+        <div class="auth-field">
+          <input type="text" id="reg-invite" class="auth-input"
+            placeholder="초대 코드" autocomplete="off"/>
+        </div>
+        <button id="btn-register-submit" class="auth-submit-btn">회원가입</button>
+      </div>
+
+      <!-- Face ID / 생체인증 (Passkey 등록 후 표시) -->
+      <button id="btn-faceid" class="faceid-btn hidden">🔒 Face ID / 생체인증</button>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────────────
+       화면 3: 자산 관리 대시보드 v5
+  ───────────────────────────────────────────── -->
+  <section class="screen" id="screen-dashboard">
+
+    <!-- 총자산 배너: KRW 메인(크게) + USD 서브(작게) + 수익률 -->
+    <div id="total-asset-banner">
+      <div class="banner-main-block">
+        <div class="banner-label">종합 총자산</div>
+        <div class="banner-krw-main" id="banner-krw-main">₩0</div>
+        <div class="banner-usd-sub" id="banner-usd-sub">$0.00</div>
+      </div>
+      <div class="banner-right-block">
+        <div class="banner-pnl" id="banner-pnl-pct">+0.00%</div>
+        <div class="banner-pnl-amt" id="banner-pnl-amt"></div>
+        <div class="banner-pnl-label">전체 수익률</div>
+      </div>
+      <button id="btn-settings" title="설정">⚙️</button>
+    </div>
+
+    <!-- 거래소별 자산 요약 (계층화: 종합 총자산 하위) -->
+    <div id="exchange-summary-row" class="ex-summary-row">
+      <div class="exs-card" id="exs-bithumb">
+        <div class="exs-name">빗썸 (Bithumb)</div>
+        <div class="exs-krw" id="exs-bithumb-krw">₩0</div>
+        <div class="exs-pnl neutral" id="exs-bithumb-pnl">+0.00% | +₩0</div>
+      </div>
+      <div class="exs-card" id="exs-binance">
+        <div class="exs-name">바이낸스 (Binance)</div>
+        <div class="exs-usd" id="exs-binance-usd">$0.00</div>
+        <div class="exs-pnl neutral" id="exs-binance-pnl">+0.00% | +$0</div>
+      </div>
+    </div>
+
+    <!-- 2컬럼 레이아웃 래퍼 -->
+    <div id="dash-columns">
+
+      <!-- 좌측: 코인 시세 카드 + 도넛 차트 + 캔들 차트 -->
+      <div id="dash-left">
+
+        <!-- 코인 가격 카드 (BTC/ETH/USDT/WLFI) -->
+        <div id="coin-price-cards">
+          <div class="cpc-card" data-cpc="BTC">
+            <div class="cpc-name">BTC</div>
+            <div class="cpc-usd" id="cpc-btc-usd">$--</div>
+            <div class="cpc-krw" id="cpc-btc-krw">₩--</div>
+          </div>
+          <div class="cpc-card" data-cpc="ETH">
+            <div class="cpc-name">ETH</div>
+            <div class="cpc-usd" id="cpc-eth-usd">$--</div>
+            <div class="cpc-krw" id="cpc-eth-krw">₩--</div>
+          </div>
+          <div class="cpc-card" data-cpc="USDT">
+            <div class="cpc-name">USDT</div>
+            <div class="cpc-usd" id="cpc-usdt-usd">$1.0000</div>
+            <div class="cpc-krw" id="cpc-usdt-krw">₩--</div>
+          </div>
+          <div class="cpc-card" data-cpc="WLFI">
+            <div class="cpc-name">WLFI</div>
+            <div class="cpc-usd" id="cpc-wlfi-usd">$--</div>
+            <div class="cpc-krw" id="cpc-wlfi-krw">₩--</div>
+          </div>
+        </div>
+
+        <!-- 도넛 차트: 전체 / 빗썸 / 바이낸스 코인 비율 -->
+        <div id="donut-charts-section">
+          <div class="donut-header">
+            <h3>자산 비율</h3>
+            <button id="donut-toggle" class="donut-toggle-btn">▼</button>
+          </div>
+          <div class="donut-body" id="donut-body">
+            <div class="donut-grid">
+              <div class="donut-card">
+                <div class="donut-title">전체</div>
+                <div class="donut-wrap"><canvas id="chart-all"></canvas></div>
+                <div class="donut-empty" id="donut-all-empty">포지션 없음</div>
+              </div>
+              <div class="donut-card">
+                <div class="donut-title">빗썸</div>
+                <div class="donut-wrap"><canvas id="chart-bithumb"></canvas></div>
+                <div class="donut-empty" id="donut-bithumb-empty">포지션 없음</div>
+              </div>
+              <div class="donut-card">
+                <div class="donut-title">바이낸스</div>
+                <div class="donut-wrap"><canvas id="chart-binance"></canvas></div>
+                <div class="donut-empty" id="donut-binance-empty">포지션 없음</div>
+              </div>
+            </div>
+            <div class="donut-legend">
+              <span class="dl-item"><span class="dl-dot" style="background:#F7931A"></span>BTC</span>
+              <span class="dl-item"><span class="dl-dot" style="background:#627EEA"></span>ETH</span>
+              <span class="dl-item"><span class="dl-dot" style="background:#26A17B"></span>USDT</span>
+              <span class="dl-item"><span class="dl-dot" style="background:#A855F7"></span>WLFI</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 캔들 차트 섹션 -->
+        <div id="chart-section">
+          <div id="coin-tabs">
+            <button class="coin-tab active" data-coin="BTC">BTC</button>
+            <button class="coin-tab" data-coin="ETH">ETH</button>
+            <button class="coin-tab" data-coin="USDT">USDT</button>
+          </div>
+          <div id="dash-tf-bar">
+            <button class="dash-tf-btn active" data-tf="5m">5분</button>
+            <button class="dash-tf-btn" data-tf="15m">15분</button>
+            <button class="dash-tf-btn" data-tf="1h">1H</button>
+            <button class="dash-tf-btn" data-tf="4h">4H</button>
+            <button class="dash-tf-btn" data-tf="1d">1D</button>
+          </div>
+          <div id="chart-container">
+            <div class="cdt-loading" id="dash-chart-loading">불러오는 중...</div>
+          </div>
+        </div>
+
+      </div><!-- /dash-left -->
+
+      <!-- 우측: 거래소별 자산 + 수동 입력 + CSV -->
+      <div id="dash-right">
+
+        <!-- 거래소별 자산 (USD 메인, KRW 서브, 수익률) -->
+        <div id="exchange-section">
+          <h3>거래소별 자산</h3>
+          <div class="exchange-cards">
+            <div class="exchange-card" id="exchange-bithumb">
+              <div class="exchange-name">빗썸 (Bithumb)</div>
+              <div class="ex-usd-main" id="ex-bithumb-usd">$0.00</div>
+              <div class="ex-krw-sub" id="ex-bithumb-krw">₩0</div>
+              <div class="ex-pnl neutral" id="ex-bithumb-pnl">+0.00%</div>
+              <div class="coin-positions" id="pos-bithumb"></div>
+            </div>
+            <div class="exchange-card" id="exchange-binance">
+              <div class="exchange-name">바이낸스 (Binance)</div>
+              <div class="ex-usd-main" id="ex-binance-usd">$0.00</div>
+              <div class="ex-krw-sub" id="ex-binance-krw">₩0</div>
+              <div class="ex-pnl neutral" id="ex-binance-pnl">+0.00%</div>
+              <div class="coin-positions" id="pos-binance"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 데이터 모드 탭 -->
+        <div id="data-mode-tabs">
+          <button class="data-tab-btn active" data-mode="manual">수동 입력</button>
+          <button class="data-tab-btn" data-mode="csv">CSV 업로드</button>
+        </div>
+
+        <!-- 수동 매수 기록 입력 폼 -->
+        <div id="manual-entry-section">
+          <h3>수동 매수 기록</h3>
+
+          <div class="me-form">
+            <div class="me-row">
+              <label class="me-label">매수/매도</label>
+              <select id="me-type" class="me-select">
+                <option value="buy">매수 ▲</option>
+                <option value="sell">매도 ▼</option>
+              </select>
+            </div>
+            <div class="me-row">
+              <label class="me-label">거래소</label>
+              <select id="me-exchange" class="me-select">
+                <option value="bithumb">빗썸 (KRW)</option>
+                <option value="binance">바이낸스 (USD)</option>
+              </select>
+            </div>
+            <div class="me-row">
+              <label class="me-label">코인</label>
+              <select id="me-coin" class="me-select">
+                <option value="BTC">BTC</option>
+                <option value="ETH">ETH</option>
+                <option value="USDT">USDT</option>
+                <option value="WLFI">WLFI</option>
+              </select>
+            </div>
+            <div class="me-row">
+              <label class="me-label me-price-label" id="me-price-label">매수 평단가 (KRW)</label>
+              <input type="number" id="me-avg-price" class="me-input" placeholder="0" min="0" inputmode="decimal"/>
+            </div>
+            <div class="me-row">
+              <label class="me-label">수량</label>
+              <input type="number" id="me-qty" class="me-input" placeholder="0.00000000" min="0" step="any" inputmode="decimal"/>
+            </div>
+            <div class="me-row">
+              <label class="me-label me-total-label" id="me-total-label">총 매수 금액 (KRW)</label>
+              <input type="number" id="me-total-cost" class="me-input" placeholder="자동 계산" readonly/>
+            </div>
+            <button id="me-submit" class="me-submit-btn">기록 추가</button>
+          </div>
+
+          <!-- 저장된 수동 포지션 목록 -->
+          <div id="me-positions-list"></div>
+
+          <!-- 개별 거래 일지 -->
+          <div id="trade-log-section">
+            <h4 class="trade-log-title">거래 내역</h4>
+            <div id="trade-log-summary"></div>
+            <div id="trade-log-list"></div>
+          </div>
+        </div>
+
+        <!-- CSV 모드 섹션 (탭 전환 시 표시/숨김) -->
+        <div id="csv-section" class="hidden">
+
+        <!-- 보유 포지션 (CSV 기반) -->
+        <div id="portfolio-section">
+          <h3>CSV 포지션</h3>
+          <div class="portfolio-items" id="portfolio-items">
+            <p style="color:var(--text-3);font-size:12px;padding:10px 0">CSV 업로드 후 표시됩니다</p>
+          </div>
+        </div>
+
+        <!-- CSV 업로드 + 현금 입출금 -->
+        <div id="mobile-section">
+
+          <div class="upload-section">
+            <h4>거래내역 업로드 (CSV)</h4>
+            <div class="upload-buttons">
+              <button class="upload-btn" id="btn-upload-bithumb">
+                <span class="ub-icon">📂</span>
+                <span class="ub-name">빗썸 CSV</span>
+              </button>
+              <button class="upload-btn" id="btn-upload-binance">
+                <span class="ub-icon">📂</span>
+                <span class="ub-name">바이낸스 CSV</span>
+              </button>
+            </div>
+            <input type="file" id="input-csv-bithumb" accept=".csv,.xlsx,.xls"/>
+            <input type="file" id="input-csv-binance" accept=".csv,.xlsx,.xls"/>
+            <div class="upload-summary" id="upload-summary">업로드된 거래 내역 없음</div>
+          </div>
+
+          <div class="cashflow-section">
+            <h4>현금 입출금 (KRW)</h4>
+            <div class="cf-toggle">
+              <button class="cf-btn active" data-cf="deposit">입금</button>
+              <button class="cf-btn" data-cf="withdraw">출금</button>
+            </div>
+            <div class="cf-form-row">
+              <label>금액 (KRW)</label>
+              <input type="number" id="cf-amount" placeholder="0" inputmode="decimal"/>
+            </div>
+            <div class="cf-form-row">
+              <label>날짜</label>
+              <input type="date" id="cf-date"/>
+            </div>
+            <button class="cf-save-btn" id="cf-save">저장</button>
+          </div>
+
+          <div class="swipe-hint">← 좌우 스와이프로 시계 화면 복귀 →</div>
+
+        </div><!-- /mobile-section -->
+
+        </div><!-- /csv-section -->
+
+      </div><!-- /dash-right -->
+
+    </div><!-- /dash-columns -->
+
+  </section>
+
+  <!-- ─────────────────────────────────────────────
+       화면 4: 상세 차트 (Full-screen Klines)
+  ───────────────────────────────────────────── -->
+  <section class="screen" id="screen-chart">
+    <div class="cdt-header">
+      <button class="cdt-back" id="cdt-back">← 뒤로</button>
+      <div class="cdt-coin-info">
+        <span class="cdt-coin-name" id="cdt-coin-name">BTC</span>
+        <span class="cdt-coin-price" id="cdt-coin-price">$0</span>
+      </div>
+      <div class="cdt-change up" id="cdt-change">+0.00%</div>
+    </div>
+    <div class="cdt-tf-bar" id="cdt-tf-bar"></div>
+    <div class="cdt-chart" id="cdt-chart">
+      <div class="cdt-loading" id="cdt-loading">불러오는 중...</div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────────────
+       화면 5: 일정 관리
+  ───────────────────────────────────────────── -->
+  <section class="screen" id="screen-schedule">
+    <div class="sch-header">
+      <button class="sch-back" id="sch-back">← 뒤로</button>
+      <div class="sch-title">일정 관리</div>
+    </div>
+    <div class="sch-cal-wrap" id="sch-cal-wrap"></div>
+    <div class="sch-selected-date" id="sch-selected-date">날짜를 선택하세요</div>
+    <div class="sch-list" id="sch-list">
+      <div class="sch-empty">날짜를 선택하면 일정을 확인·추가할 수 있어요</div>
+    </div>
+    <div class="sch-input-row">
+      <input type="text" id="sch-input" placeholder="일정 입력..."/>
+      <button id="sch-add">추가</button>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────────────
+       설정 모달 (백업/복구/초기화)
+  ───────────────────────────────────────────── -->
+  <div id="settings-modal" class="settings-modal hidden">
+    <div class="settings-card">
+      <div class="settings-header">
+        <span class="settings-title">⚙️ 설정</span>
+        <button id="settings-close" class="settings-close">✕</button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-section">
+          <div class="settings-section-title">데이터 관리</div>
+          <button id="btn-backup" class="settings-btn">💾 데이터 백업 (JSON 다운로드)</button>
+          <label class="settings-btn settings-btn-upload" for="inp-restore">📂 데이터 복구 (JSON 업로드)</label>
+          <input type="file" id="inp-restore" accept=".json" style="display:none"/>
+        </div>
+        <!-- 관리자 전용: 초대코드 관리 (일반 사용자에게는 hidden 유지) -->
+        <div id="invite-section" class="settings-section hidden">
+          <div class="settings-section-title">🎟️ 초대코드 관리 <span class="invite-admin-badge">ADMIN</span></div>
+          <div class="invite-create-row">
+            <input type="date" id="invite-expires" class="invite-date-input" title="만료일 (선택, 비워두면 무제한)"/>
+            <button id="btn-create-invite" class="settings-btn invite-create-btn">＋ 코드 생성</button>
+          </div>
+          <div class="invite-date-hint">만료일 미설정 시 무제한</div>
+          <div id="invite-list" class="invite-list"></div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">계정</div>
+          <button id="btn-logout" class="settings-btn">🔓 로그아웃</button>
+        </div>
+        <div class="settings-section settings-section-danger">
+          <div class="settings-section-title">위험 구역</div>
+          <button id="btn-reset-all" class="settings-btn settings-btn-danger">🗑️ 완전 초기화 (모든 데이터 삭제)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- CDN 라이브러리 (body 끝에서 로드 → 렌더 블로킹 없음) -->
+<script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script defer src="https://unpkg.com/lightweight-charts@4.1.0/dist/lightweight-charts.standalone.production.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<!-- 스크립트 로드 순서 (의존성 순) -->
+<!-- api.js: 공통 백엔드 API 통신 모듈 (auth.js보다 먼저 로드) -->
+<script defer src="js/api.js?v=13.0"></script>
+<script defer src="js/auth.js?v=13.0"></script>
+<script defer src="js/storage.js?v=12.3"></script>
+<script defer src="js/schedule.js?v=13.0"></script>
+<script defer src="js/swipe.js?v=12.3"></script>
+<script defer src="js/csv-parser.js?v=12.3"></script>
+<script defer src="js/prices.js?v=12.3"></script>
+<script defer src="js/portfolio.js?v=12.3"></script>
+<script defer src="js/manual-portfolio.js?v=13.0"></script>
+<script defer src="js/clock.js?v=12.3"></script>
+<script defer src="js/calendar.js?v=12.3"></script>
+<script defer src="js/sparkline.js?v=12.3"></script>
+<script defer src="js/chart.js?v=12.3"></script>
+<script defer src="js/klines.js?v=12.3"></script>
+<script defer src="js/app.js?v=13.0"></script>
+
+</body>
+</html>
